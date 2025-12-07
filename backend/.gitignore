@@ -1,0 +1,29 @@
+# Node modules
+node_modules/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment variables
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build output (if ever added)
+dist/
+build/
+
+# Cache
+.cache/
+npm-cache/
+
+# Coverage reports
+coverage/
+
+# CSV / large raw data (optional - if dataset should not be pushed)
+data/*.csv
