@@ -1,7 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 export const FilterPanel = ({ filterOptions, filters, onFilterChange }) => {
-  const handleSelectChange = (filterKey, value) => {
+  const [openSections, setOpenSections] = useState({
+    regions: true,
+    genders: true,
+    categories: true,
+    tags: true,
+    paymentMethods: true,
+    ageRange: true,
+    dateRange: true
+  });
+
+  const toggleSection = (section) => {
+    setOpenSections(prev => ({ ...prev, [section]: !prev[section] }));
+  };
+
+  const handleCheckboxChange = (filterKey, value) => {
     const currentValues = filters[filterKey] || [];
     const updated = currentValues.includes(value)
       ? currentValues.filter(v => v !== value)
@@ -10,107 +24,257 @@ export const FilterPanel = ({ filterOptions, filters, onFilterChange }) => {
     onFilterChange({ ...filters, [filterKey]: updated });
   };
 
-  if (!filterOptions) return <div>Loading filters...</div>;
+  const handleDateChange = (field, value) => {
+    onFilterChange({
+      ...filters,
+      dateRange: { ...filters.dateRange, [field]: value }
+    });
+  };
+
+  const handleAgeChange = (field, value) => {
+    const numValue = parseInt(value) || '';
+    onFilterChange({
+      ...filters,
+      ageRange: { ...filters.ageRange, [field]: numValue }
+    });
+  };
+
+  const clearAllFilters = () => {
+    onFilterChange({});
+  };
+
+  const hasActiveFilters = Object.keys(filters).some(key => {
+    const value = filters[key];
+    if (Array.isArray(value)) return value.length > 0;
+    if (typeof value === 'object' && value !== null) {
+      return Object.values(value).some(v => v !== undefined && v !== '');
+    }
+    return false;
+  });
+
+  if (!filterOptions) {
+    return (
+      <div className="filter-panel">
+        <div className="loading-container">Loading filters...</div>
+      </div>
+    );
+  }
 
   return (
-    <div style={styles.filterPanel}>
-      <h3>Filters</h3>
-
-      <div style={styles.filterGroup}>
-        <label><strong>Region</strong></label>
-        {filterOptions.regions?.map(region => (
-          <label key={region} style={styles.checkboxLabel}>
-            <input
-              type="checkbox"
-              checked={filters.regions?.includes(region) || false}
-              onChange={() => handleSelectChange('regions', region)}
-            />
-            {region}
-          </label>
-        ))}
+    <div className="filter-panel">
+      <div className="filter-header">
+        <h3>🔍 Filters</h3>
+        {hasActiveFilters && (
+          <button className="clear-filters-btn" onClick={clearAllFilters}>
+            Clear All
+          </button>
+        )}
       </div>
 
-      <div style={styles.filterGroup}>
-        <label><strong>Gender</strong></label>
-        {filterOptions.genders?.map(gender => (
-          <label key={gender} style={styles.checkboxLabel}>
-            <input
-              type="checkbox"
-              checked={filters.genders?.includes(gender) || false}
-              onChange={() => handleSelectChange('genders', gender)}
-            />
-            {gender}
-          </label>
-        ))}
-      </div>
+      <div className="filter-content">
+        {/* Customer Region */}
+        <div className="filter-group">
+          <div 
+            className="filter-group-header" 
+            onClick={() => toggleSection('regions')}
+          >
+            <h4>Customer Region</h4>
+            <span className={`filter-group-icon ${openSections.regions ? 'open' : ''}`}>
+              ▼
+            </span>
+          </div>
+          {openSections.regions && (
+            <div className="filter-group-content">
+              {filterOptions.regions?.map(region => (
+                <label key={region} className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={filters.regions?.includes(region) || false}
+                    onChange={() => handleCheckboxChange('regions', region)}
+                  />
+                  <span>{region}</span>
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
 
-      <div style={styles.filterGroup}>
-        <label><strong>Product Category</strong></label>
-        {filterOptions.categories?.map(category => (
-          <label key={category} style={styles.checkboxLabel}>
-            <input
-              type="checkbox"
-              checked={filters.categories?.includes(category) || false}
-              onChange={() => handleSelectChange('categories', category)}
-            />
-            {category}
-          </label>
-        ))}
-      </div>
+        {/* Gender */}
+        <div className="filter-group">
+          <div 
+            className="filter-group-header" 
+            onClick={() => toggleSection('genders')}
+          >
+            <h4>Gender</h4>
+            <span className={`filter-group-icon ${openSections.genders ? 'open' : ''}`}>
+              ▼
+            </span>
+          </div>
+          {openSections.genders && (
+            <div className="filter-group-content">
+              {filterOptions.genders?.map(gender => (
+                <label key={gender} className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={filters.genders?.includes(gender) || false}
+                    onChange={() => handleCheckboxChange('genders', gender)}
+                  />
+                  <span>{gender}</span>
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
 
-      <div style={styles.filterGroup}>
-        <label><strong>Payment Method</strong></label>
-        {filterOptions.paymentMethods?.map(method => (
-          <label key={method} style={styles.checkboxLabel}>
-            <input
-              type="checkbox"
-              checked={filters.paymentMethods?.includes(method) || false}
-              onChange={() => handleSelectChange('paymentMethods', method)}
-            />
-            {method}
-          </label>
-        ))}
-      </div>
+        {/* Product Category */}
+        <div className="filter-group">
+          <div 
+            className="filter-group-header" 
+            onClick={() => toggleSection('categories')}
+          >
+            <h4>Product Category</h4>
+            <span className={`filter-group-icon ${openSections.categories ? 'open' : ''}`}>
+              ▼
+            </span>
+          </div>
+          {openSections.categories && (
+            <div className="filter-group-content">
+              {filterOptions.categories?.map(category => (
+                <label key={category} className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={filters.categories?.includes(category) || false}
+                    onChange={() => handleCheckboxChange('categories', category)}
+                  />
+                  <span>{category}</span>
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
 
-      <div style={styles.filterGroup}>
-        <label><strong>Age Range</strong></label>
-        <input
-          type="number"
-          placeholder="Min Age"
-          min={filterOptions.ageRange?.min}
-          max={filterOptions.ageRange?.max}
-          onChange={(e) => onFilterChange({
-            ...filters,
-            ageRange: { ...filters.ageRange, min: parseInt(e.target.value) }
-          })}
-          style={styles.numberInput}
-        />
-        <input
-          type="number"
-          placeholder="Max Age"
-          min={filterOptions.ageRange?.min}
-          max={filterOptions.ageRange?.max}
-          onChange={(e) => onFilterChange({
-            ...filters,
-            ageRange: { ...filters.ageRange, max: parseInt(e.target.value) }
-          })}
-          style={styles.numberInput}
-        />
+        {/* Tags */}
+        <div className="filter-group">
+          <div 
+            className="filter-group-header" 
+            onClick={() => toggleSection('tags')}
+          >
+            <h4>Tags</h4>
+            <span className={`filter-group-icon ${openSections.tags ? 'open' : ''}`}>
+              ▼
+            </span>
+          </div>
+          {openSections.tags && (
+            <div className="filter-group-content">
+              {filterOptions.tags?.map(tag => (
+                <label key={tag} className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={filters.tags?.includes(tag) || false}
+                    onChange={() => handleCheckboxChange('tags', tag)}
+                  />
+                  <span>{tag}</span>
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Payment Method */}
+        <div className="filter-group">
+          <div 
+            className="filter-group-header" 
+            onClick={() => toggleSection('paymentMethods')}
+          >
+            <h4>Payment Method</h4>
+            <span className={`filter-group-icon ${openSections.paymentMethods ? 'open' : ''}`}>
+              ▼
+            </span>
+          </div>
+          {openSections.paymentMethods && (
+            <div className="filter-group-content">
+              {filterOptions.paymentMethods?.map(method => (
+                <label key={method} className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={filters.paymentMethods?.includes(method) || false}
+                    onChange={() => handleCheckboxChange('paymentMethods', method)}
+                  />
+                  <span>{method}</span>
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Age Range */}
+        <div className="filter-group">
+          <div 
+            className="filter-group-header" 
+            onClick={() => toggleSection('ageRange')}
+          >
+            <h4>Age Range</h4>
+            <span className={`filter-group-icon ${openSections.ageRange ? 'open' : ''}`}>
+              ▼
+            </span>
+          </div>
+          {openSections.ageRange && (
+            <div className="filter-group-content">
+              <div className="age-range-inputs">
+                <input
+                  type="number"
+                  className="age-input"
+                  placeholder="Min"
+                  min={filterOptions.ageRange?.min}
+                  max={filterOptions.ageRange?.max}
+                  value={filters.ageRange?.min || ''}
+                  onChange={(e) => handleAgeChange('min', e.target.value)}
+                />
+                <input
+                  type="number"
+                  className="age-input"
+                  placeholder="Max"
+                  min={filterOptions.ageRange?.min}
+                  max={filterOptions.ageRange?.max}
+                  value={filters.ageRange?.max || ''}
+                  onChange={(e) => handleAgeChange('max', e.target.value)}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Date Range */}
+        <div className="filter-group">
+          <div 
+            className="filter-group-header" 
+            onClick={() => toggleSection('dateRange')}
+          >
+            <h4>Date Range</h4>
+            <span className={`filter-group-icon ${openSections.dateRange ? 'open' : ''}`}>
+              ▼
+            </span>
+          </div>
+          {openSections.dateRange && (
+            <div className="filter-group-content">
+              <div className="date-range-inputs">
+                <input
+                  type="date"
+                  className="date-input"
+                  value={filters.dateRange?.startDate || ''}
+                  onChange={(e) => handleDateChange('startDate', e.target.value)}
+                />
+                <input
+                  type="date"
+                  className="date-input"
+                  value={filters.dateRange?.endDate || ''}
+                  onChange={(e) => handleDateChange('endDate', e.target.value)}
+                />
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
-};
-
-const styles = {
-  filterPanel: {
-    padding: '15px',
-    backgroundColor: '#f9f9f9',
-    borderRadius: '8px',
-    marginBottom: '20px',
-    maxHeight: '500px',
-    overflowY: 'auto'
-  },
-  filterGroup: { marginBottom: '15px' },
-  checkboxLabel: { display: 'block', marginBottom: '8px', cursor: 'pointer' },
-  numberInput: { width: '100%', padding: '8px', marginBottom: '8px', borderRadius: '4px', border: '1px solid #ddd' }
 };

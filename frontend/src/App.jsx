@@ -1,10 +1,12 @@
 import React from 'react';
 import { useSalesData } from './hooks/useSalesData';
-import { SearchBar } from './components/SearchBar';
-import { FilterPanel } from './components/FilterPanel';
-import { SortControl } from './components/SortControl';
+import { Sidebar } from './components/Sidebar';
+import { TopBarFilters } from './components/TopBarFilters';
+import { StatsCards } from './components/StatsCards';
 import { SalesTable } from './components/SalesTable';
 import { Pagination } from './components/Pagination';
+import { SearchBar } from './components/SearchBar';
+import './styles/exact-styles.css';
 
 function App() {
   const {
@@ -13,6 +15,7 @@ function App() {
     error,
     pagination,
     filterOptions,
+    statistics,
     search,
     setSearch,
     filters,
@@ -25,43 +28,42 @@ function App() {
     setPage
   } = useSalesData();
 
-  if (error) return <div style={styles.error}>Error: {error}</div>;
-
   return (
-    <div style={styles.container}>
-      <header style={styles.header}>
-        <h1>📊 Sales Management System</h1>
-      </header>
+    <div className="app-layout">
+      <Sidebar />
+      
+      <div className="main-content-area">
+        <TopBarFilters
+          filters={filters}
+          filterOptions={filterOptions}
+          onFilterChange={setFilters}
+        />
 
-      <div style={styles.content}>
-        <aside style={styles.sidebar}>
-          {filterOptions && (
-            <FilterPanel
-              filterOptions={filterOptions}
-              filters={filters}
-              onFilterChange={setFilters}
-            />
-          )}
-        </aside>
-
-        <main style={styles.main}>
+        <div className="search-section">
           <SearchBar search={search} onSearch={setSearch} />
-          <SortControl sortBy={sortBy} sortOrder={sortOrder} onSortChange={(by, order) => { setSortBy(by); setSortOrder(order); }} />
-          <SalesTable data={data} loading={loading} />
-          <Pagination pagination={pagination} onPageChange={setPage} />
-        </main>
+        </div>
+
+        <StatsCards statistics={statistics} />
+
+        <div className="table-section">
+          {error ? (
+            <div className="error-container">
+              <p>⚠️ Error: {error}</p>
+            </div>
+          ) : (
+            <SalesTable data={data} loading={loading} />
+          )}
+        </div>
+
+        <div className="pagination-section">
+          <div className="pagination-info">
+            Showing {data.length} of {pagination.totalItems || 0} results
+          </div>
+          <Pagination pagination={pagination} page={page} onPageChange={setPage} />
+        </div>
       </div>
     </div>
   );
 }
-
-const styles = {
-  container: { fontFamily: 'system-ui, -apple-system, sans-serif', backgroundColor: '#fff' },
-  header: { padding: '20px', backgroundColor: '#1e3a8a', color: 'white', textAlign: 'center' },
-  content: { display: 'flex', maxWidth: '1400px', margin: '0 auto' },
-  sidebar: { width: '250px', padding: '20px', backgroundColor: '#f5f5f5', borderRight: '1px solid #ddd' },
-  main: { flex: 1, padding: '20px' },
-  error: { color: 'red', padding: '20px', textAlign: 'center' }
-};
 
 export default App;

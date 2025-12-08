@@ -3,6 +3,7 @@ const router = express.Router();
 const { getData } = require('../services/dataService');
 const { applySearch, applyFilters, applySorting } = require('../services/filterService');
 const { paginate } = require('../utils/pagination');
+const { calculateStatistics } = require('../utils/statistics');
 
 // =======================
 // SALES DATA ROUTE
@@ -13,10 +14,12 @@ router.get('/sales', (req, res) => {
 
     let data = getData();
 
+    // Apply search
     if (search) {
       data = applySearch(data, search);
     }
 
+    // Apply filters
     if (filters) {
       let parsedFilters = {};
       try {
@@ -27,14 +30,23 @@ router.get('/sales', (req, res) => {
       data = applyFilters(data, parsedFilters);
     }
 
+    // Calculate statistics before pagination
+    const statistics = calculateStatistics(data);
+
+    // Apply sorting
     if (sortBy) {
       data = applySorting(data, sortBy, sortOrder || 'asc');
     }
 
+    // Apply pagination
     const pageNum = Number(page) > 0 ? Number(page) : 1;
     const result = paginate(data, pageNum);
 
-    res.json(result);
+    // Add statistics to response
+    res.json({
+      ...result,
+      statistics
+    });
   } catch (error) {
     console.error('Sales API Error:', error);
     res.status(500).json({ error: 'Internal server error' });
@@ -82,7 +94,7 @@ router.get('/filter-options', (req, res) => {
       })
     )].sort();
 
-    // ✅✅ SAFE AGE RANGE CALCULATION (NO SPREAD OPERATOR)
+    // Safe age range calculation
     let minAge = Infinity;
     let maxAge = -Infinity;
 
@@ -113,6 +125,5 @@ router.get('/filter-options', (req, res) => {
     });
   }
 });
-
 
 module.exports = router;

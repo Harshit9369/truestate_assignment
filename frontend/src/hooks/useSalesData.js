@@ -7,6 +7,7 @@ export const useSalesData = () => {
   const [error, setError] = useState(null);
   const [pagination, setPagination] = useState({});
   const [filterOptions, setFilterOptions] = useState(null);
+  const [statistics, setStatistics] = useState(null);
 
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({});
@@ -14,9 +15,16 @@ export const useSalesData = () => {
   const [sortOrder, setSortOrder] = useState('desc');
   const [page, setPage] = useState(1);
 
+  // Reset page to 1 when filters or search change
+  useEffect(() => {
+    setPage(1);
+  }, [search, filters, sortBy, sortOrder]);
+
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
+      setError(null);
+      
       try {
         const result = await fetchSalesData({
           search,
@@ -25,14 +33,22 @@ export const useSalesData = () => {
           sortOrder,
           page
         });
-        setData(result.data);
+        
+        setData(result.data || []);
         setPagination({
-          totalPages: result.totalPages,
-          currentPage: result.currentPage,
-          totalItems: result.totalItems
+          totalPages: result.totalPages || 0,
+          currentPage: result.currentPage || 1,
+          totalItems: result.totalItems || 0
         });
+        
+        // Set statistics
+        if (result.statistics) {
+          setStatistics(result.statistics);
+        }
       } catch (err) {
-        setError(err.message);
+        console.error('Error fetching sales data:', err);
+        setError(err.message || 'Failed to load data');
+        setData([]);
       } finally {
         setLoading(false);
       }
@@ -42,7 +58,16 @@ export const useSalesData = () => {
   }, [search, filters, sortBy, sortOrder, page]);
 
   useEffect(() => {
-    fetchFilterOptions().then(setFilterOptions);
+    const loadFilterOptions = async () => {
+      try {
+        const options = await fetchFilterOptions();
+        setFilterOptions(options);
+      } catch (err) {
+        console.error('Error fetching filter options:', err);
+      }
+    };
+
+    loadFilterOptions();
   }, []);
 
   return {
@@ -51,6 +76,7 @@ export const useSalesData = () => {
     error,
     pagination,
     filterOptions,
+    statistics,
     search,
     setSearch,
     filters,

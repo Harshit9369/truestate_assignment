@@ -2,22 +2,23 @@ import React from 'react';
 
 export const SortControl = ({ sortBy, sortOrder, onSortChange }) => {
   return (
-    <div style={styles.sortContainer}>
-      <select value={sortBy} onChange={(e) => onSortChange(e.target.value, sortOrder)} style={styles.select}>
-        <option value="date">Date</option>
-        <option value="quantity">Quantity</option>
-        <option value="customerName">Customer Name</option>
-      </select>
-
-      <select value={sortOrder} onChange={(e) => onSortChange(sortBy, e.target.value)} style={styles.select}>
-        <option value="asc">Ascending</option>
-        <option value="desc">Descending</option>
+    <div className="sort-control">
+      <label>Sort by:</label>
+      <select 
+        className="sort-select"
+        value={`${sortBy}-${sortOrder}`}
+        onChange={(e) => {
+          const [by, order] = e.target.value.split('-');
+          onSortChange(by, order);
+        }}
+      >
+        <option value="date-desc">Newest First</option>
+        <option value="date-asc">Oldest First</option>
+        <option value="quantity-desc">Quantity (High to Low)</option>
+        <option value="quantity-asc">Quantity (Low to High)</option>
+        <option value="customerName-asc">Customer Name (A-Z)</option>
+        <option value="customerName-desc">Customer Name (Z-A)</option>
       </select>
     </div>
   );
-};
-
-const styles = {
-  sortContainer: { display: 'flex', gap: '10px', marginBottom: '15px' },
-  select: { padding: '10px', borderRadius: '6px', border: '1px solid #ddd', fontSize: '14px' }
 };
