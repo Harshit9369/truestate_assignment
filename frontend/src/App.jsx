@@ -21,14 +21,13 @@ function App() {
     filters,
     setFilters,
     handleSortChange,
-    page,
-    setPage
+    handlePageChange
   } = useSalesData();
 
   return (
     <div className="app-layout">
       <Sidebar />
-      
+
       <div className="main-content-area">
         <TopBarFilters
           filters={filters}
@@ -37,16 +36,12 @@ function App() {
           onSortChange={handleSortChange}
         />
 
-        <div className="search-section">
-          <SearchBar search={search} onSearch={setSearch} />
-        </div>
-
         <StatsCards statistics={statistics} />
 
         <div className="table-section">
           {error ? (
             <div className="error-container">
-              <p>⚠️ Error: {error}</p>
+              <p>Error: {error}</p>
             </div>
           ) : (
             <SalesTable data={data} loading={loading} />
@@ -60,7 +55,11 @@ function App() {
               <span className="filter-badge"> (Filtered)</span>
             )}
           </div>
-          <Pagination pagination={pagination} page={page} onPageChange={setPage} />
+
+          <Pagination
+            pagination={pagination}
+            onPageChange={handlePageChange}
+          />
         </div>
       </div>
     </div>

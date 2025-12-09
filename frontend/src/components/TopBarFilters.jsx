@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { SearchBar } from './SearchBar'; // ✅ FIX 1: IMPORT ADDED
 
-export const TopBarFilters = ({ filters, filterOptions, onFilterChange, onSortChange }) => {
+export const TopBarFilters = ({ filters, filterOptions, onFilterChange, onSortChange, search, setSearch }) => {
   const [openDropdown, setOpenDropdown] = useState(null);
   const dropdownRefs = useRef({});
 
@@ -134,6 +135,9 @@ export const TopBarFilters = ({ filters, filterOptions, onFilterChange, onSortCh
               Clear All Filters
             </button>
           )}
+          <div className="search-section">
+              <SearchBar search={search} onSearch={setSearch} />
+           </div>
         </div>
 
         <div className="filter-row">

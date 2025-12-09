@@ -5,7 +5,14 @@ export const useSalesData = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [pagination, setPagination] = useState({});
+
+  const [pagination, setPagination] = useState({
+    totalPages: 0,
+    currentPage: 1,
+    totalItems: 0,
+    itemsPerPage: 10
+  });
+
   const [filterOptions, setFilterOptions] = useState(null);
   const [statistics, setStatistics] = useState(null);
 
@@ -13,19 +20,21 @@ export const useSalesData = () => {
   const [filters, setFilters] = useState({});
   const [sortBy, setSortBy] = useState('date');
   const [sortOrder, setSortOrder] = useState('desc');
+
+  // ✅ SINGLE SOURCE OF TRUTH FOR PAGE
   const [page, setPage] = useState(1);
 
-  // Reset page to 1 when filters or search change
+  // ✅ RESET PAGE ON FILTER / SORT / SEARCH CHANGE
   useEffect(() => {
     setPage(1);
   }, [search, filters, sortBy, sortOrder]);
 
-  // Fetch sales data
+  // ✅ FETCH SALES DATA
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
       setError(null);
-      
+
       try {
         const result = await fetchSalesData({
           search,
@@ -34,16 +43,16 @@ export const useSalesData = () => {
           sortOrder,
           page
         });
-        
+
         setData(result.data || []);
+
         setPagination({
           totalPages: result.totalPages || 0,
-          currentPage: result.currentPage || 1,
+          currentPage: result.currentPage || page,
           totalItems: result.totalItems || 0,
           itemsPerPage: result.itemsPerPage || 10
         });
-        
-        // Set statistics
+
         if (result.statistics) {
           setStatistics(result.statistics);
         }
@@ -59,7 +68,7 @@ export const useSalesData = () => {
     loadData();
   }, [search, filters, sortBy, sortOrder, page]);
 
-  // Fetch filter options once on mount
+  // ✅ FETCH FILTER OPTIONS ONCE
   useEffect(() => {
     const loadFilterOptions = async () => {
       try {
@@ -73,10 +82,15 @@ export const useSalesData = () => {
     loadFilterOptions();
   }, []);
 
-  // Handler for sort changes
+  // ✅ SORT HANDLER
   const handleSortChange = (newSortBy, newSortOrder) => {
     setSortBy(newSortBy);
     setSortOrder(newSortOrder);
+  };
+
+  // ✅ ✅ ✅ THIS IS THE CRITICAL ADDITION FOR NEW PAGINATION
+  const handlePageChange = (newPage) => {
+    setPage(newPage);
   };
 
   return {
@@ -86,16 +100,23 @@ export const useSalesData = () => {
     pagination,
     filterOptions,
     statistics,
+
     search,
     setSearch,
+
     filters,
     setFilters,
+
     sortBy,
     setSortBy,
+
     sortOrder,
     setSortOrder,
+
     handleSortChange,
+
+    // ✅ PAGINATION EXPORTS
     page,
-    setPage
+    handlePageChange
   };
 };

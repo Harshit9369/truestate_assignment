@@ -199,11 +199,6 @@ export const Sidebar = () => {
           </li>
         </ul>
       </nav>
-
-      {/* Bottom Avatar Button */}
-      <div className="sidebar-footer">
-        <button className="footer-avatar-btn">S</button>
-      </div>
     </aside>
   );
 };
