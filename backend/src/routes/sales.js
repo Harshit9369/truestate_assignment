@@ -1,126 +1,93 @@
 const express = require('express');
 const router = express.Router();
-const { getData } = require('../services/dataService');
-const { applySearch, applyFilters, applySorting } = require('../services/filterService');
-const { paginate } = require('../utils/pagination');
-const { calculateStatistics } = require('../utils/statistics');
+
+const {
+  getData,
+  getFilterOptions,
+  calculateStatistics
+} = require('../services/dataService');
 
 // =======================
-// SALES DATA ROUTE
+// ✅ SALES DATA ROUTE (MAIN TABLE + DASHBOARD)
+// URL USED BY FRONTEND:
+// GET /api/sales?page=1&search=&filters={}
 // =======================
-router.get('/sales', (req, res) => {
+router.get('/sales', async (req, res) => {
   try {
-    const { search, filters, sortBy, sortOrder, page } = req.query;
+    const {
+      search,
+      filters,
+      sortBy,
+      sortOrder,
+      page = 1
+    } = req.query;
 
-    let data = getData();
+    let parsedFilters = null;
 
-    // Apply search
-    if (search) {
-      data = applySearch(data, search);
-    }
-
-    // Apply filters
     if (filters) {
-      let parsedFilters = {};
       try {
         parsedFilters = JSON.parse(filters);
-      } catch {
+      } catch (err) {
         return res.status(400).json({ error: 'Invalid filters JSON' });
       }
-      data = applyFilters(data, parsedFilters);
     }
 
-    // Calculate statistics before pagination
-    const statistics = calculateStatistics(data);
+    const result = await getData({
+      search,
+      filters: parsedFilters,
+      sortBy,                   
+      sortOrder,               
+      page: Number(page),
+      pageSize: 10
+    });
 
-    // Apply sorting
-    if (sortBy) {
-      data = applySorting(data, sortBy, sortOrder || 'asc');
-    }
+    const statistics = await calculateStatistics(parsedFilters);
 
-    // Apply pagination
-    const pageNum = Number(page) > 0 ? Number(page) : 1;
-    const result = paginate(data, pageNum);
-
-    // Add statistics to response
     res.json({
       ...result,
       statistics
     });
   } catch (error) {
-    console.error('Sales API Error:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error('❌ Sales API Error:', error);
+    res.status(500).json({
+      error: 'Internal server error',
+      message: error.message
+    });
   }
 });
 
 // =======================
-// FILTER OPTIONS ROUTE
+// ✅ FILTER OPTIONS ROUTE (DROPDOWNS)
+// URL USED BY FRONTEND:
+// GET /api/filter-options
 // =======================
-router.get('/filter-options', (req, res) => {
+router.get('/filter-options', async (req, res) => {
   try {
-    const data = getData();
-
-    if (!Array.isArray(data) || data.length === 0) {
-      return res.json({
-        regions: [],
-        genders: [],
-        categories: [],
-        paymentMethods: [],
-        tags: [],
-        ageRange: { min: 0, max: 100 }
-      });
-    }
-
-    const regions = [...new Set(
-      data.map(i => i.customerRegion).filter(v => typeof v === 'string' && v.trim())
-    )].sort();
-
-    const genders = [...new Set(
-      data.map(i => i.gender).filter(v => typeof v === 'string' && v.trim())
-    )].sort();
-
-    const categories = [...new Set(
-      data.map(i => i.productCategory).filter(v => typeof v === 'string' && v.trim())
-    )].sort();
-
-    const paymentMethods = [...new Set(
-      data.map(i => i.paymentMethod).filter(v => typeof v === 'string' && v.trim())
-    )].sort();
-
-    const tags = [...new Set(
-      data.flatMap(i => {
-        if (typeof i.tags !== 'string') return [];
-        return i.tags.split(',').map(t => t.trim()).filter(Boolean);
-      })
-    )].sort();
-
-    // Safe age range calculation
-    let minAge = Infinity;
-    let maxAge = -Infinity;
-
-    for (const item of data) {
-      const age = Number(item.age);
-      if (Number.isFinite(age) && age > 0) {
-        if (age < minAge) minAge = age;
-        if (age > maxAge) maxAge = age;
-      }
-    }
-
-    if (!Number.isFinite(minAge)) minAge = 0;
-    if (!Number.isFinite(maxAge)) maxAge = 100;
-
-    res.json({
-      regions,
-      genders,
-      categories,
-      paymentMethods,
-      tags,
-      ageRange: { min: minAge, max: maxAge }
-    });
+    const options = await getFilterOptions();
+    res.json(options);
   } catch (error) {
     console.error('❌ Filter Options Error:', error);
     res.status(500).json({
       error: 'Failed to load filter options',
+      message: error.message
+    });
+  }
+});
+
+// =======================
+// ✅ STATISTICS ROUTE (OPTIONAL - REALTIME STATS)
+// URL USED BY FRONTEND:
+// POST /api/statistics
+// =======================
+router.post('/statistics', async (req, res) => {
+  try {
+    const { filters } = req.body;
+    const statistics = await calculateStatistics(filters);
+    res.json(statistics);
+  } catch (error) {
+    console.error('❌ Statistics Error:', error);
+    res.status(500).json({
+      error: 'Failed to calculate statistics',
       message: error.message
     });
   }

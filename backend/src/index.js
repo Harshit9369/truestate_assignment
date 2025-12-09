@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const salesRoutes = require('./routes/sales');
@@ -18,12 +19,12 @@ app.get('/health', (req, res) => {
 // ✅ LOAD DATA ONCE, THEN START SERVER
 (async () => {
   try {
-    await loadData(); // ✅ must be ONE-TIME, NON-RECURSIVE
+    await loadData(); // Connects to MongoDB and imports CSV if needed
     app.listen(PORT, () => {
       console.log(`🚀 Server running on http://localhost:${PORT}`);
     });
   } catch (error) {
-    console.error('❌ Failed to load data:', error);
+    console.error('❌ Failed to initialize:', error);
     process.exit(1);
   }
 })();

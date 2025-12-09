@@ -5,6 +5,7 @@ export const Sidebar = () => {
     services: false,
     invoices: false
   });
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
 
   const toggleSection = (section) => {
     setExpandedSections(prev => ({
@@ -17,24 +18,52 @@ export const Sidebar = () => {
     <aside className="sidebar-container">
       {/* User Profile Section */}
       <div className="sidebar-profile">
-        <div className="profile-avatar">
-          <div className="vault-logo">
-            {/* Vault Logo */}
-            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-              <rect width="32" height="32" rx="8" fill="#000000"/>
-            </svg>
+        <div className="profile-header">
+          <div className="profile-left">
+            <div className="vault-logo">V</div>
+            <div className="profile-info">
+              <h3>Vault</h3>
+              <p>Anurag Yadav</p>
+            </div>
           </div>
+          <button 
+            className="profile-menu-trigger"
+            onClick={() => setShowProfileMenu(!showProfileMenu)}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
         </div>
-        <div className="profile-info">
-          <h3 className="profile-name">Vault</h3>
-          <p className="profile-subtitle">Anurag Yadav</p>
-        </div>
-        {/* User Avatars Badge */}
-        <div className="user-avatars-badge">
-          <span className="avatar avatar-blue">J</span>
-          <span className="avatar avatar-green">U</span>
-          <span className="avatar avatar-count">2</span>
-        </div>
+
+        {/* Dropdown Menu */}
+        {showProfileMenu && (
+          <div className="profile-dropdown">
+            <button className="dropdown-item">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <circle cx="8" cy="5" r="3" stroke="currentColor" strokeWidth="1.5"/>
+                <path d="M3 14C3 11.2 5.2 9 8 9C10.8 9 13 11.2 13 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              </svg>
+              Profile Settings
+            </button>
+            <button className="dropdown-item">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5"/>
+                <path d="M8 5V8L10.5 9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              </svg>
+              Activity Log
+            </button>
+            <div className="dropdown-divider" />
+            <button className="dropdown-item">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M6 14H3C2.4 14 2 13.6 2 13V3C2 2.4 2.4 2 3 2H6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                <path d="M11 11L14 8L11 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M14 8H6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              </svg>
+              Logout
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Navigation Menu */}
@@ -55,7 +84,7 @@ export const Sidebar = () => {
           <li className="nav-item">
             <a href="#" className="nav-link">
               <svg className="nav-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M10 3C10 3 10 3 10 3C13.866 3 17 6.134 17 10C17 13.866 13.866 17 10 17C6.134 17 3 13.866 3 10C3 6.134 6.134 3 10 3Z" stroke="currentColor" strokeWidth="1.5"/>
+                <circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth="1.5"/>
                 <circle cx="10" cy="10" r="3" stroke="currentColor" strokeWidth="1.5"/>
               </svg>
               <span>Nexus</span>
@@ -173,9 +202,7 @@ export const Sidebar = () => {
 
       {/* Bottom Avatar Button */}
       <div className="sidebar-footer">
-        <button className="footer-avatar-btn">
-          <span className="avatar avatar-teal">S</span>
-        </button>
+        <button className="footer-avatar-btn">S</button>
       </div>
     </aside>
   );

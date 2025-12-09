@@ -20,6 +20,7 @@ export const useSalesData = () => {
     setPage(1);
   }, [search, filters, sortBy, sortOrder]);
 
+  // Fetch sales data
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
@@ -38,7 +39,8 @@ export const useSalesData = () => {
         setPagination({
           totalPages: result.totalPages || 0,
           currentPage: result.currentPage || 1,
-          totalItems: result.totalItems || 0
+          totalItems: result.totalItems || 0,
+          itemsPerPage: result.itemsPerPage || 10
         });
         
         // Set statistics
@@ -57,6 +59,7 @@ export const useSalesData = () => {
     loadData();
   }, [search, filters, sortBy, sortOrder, page]);
 
+  // Fetch filter options once on mount
   useEffect(() => {
     const loadFilterOptions = async () => {
       try {
@@ -69,6 +72,12 @@ export const useSalesData = () => {
 
     loadFilterOptions();
   }, []);
+
+  // Handler for sort changes
+  const handleSortChange = (newSortBy, newSortOrder) => {
+    setSortBy(newSortBy);
+    setSortOrder(newSortOrder);
+  };
 
   return {
     data,
@@ -85,6 +94,7 @@ export const useSalesData = () => {
     setSortBy,
     sortOrder,
     setSortOrder,
+    handleSortChange,
     page,
     setPage
   };

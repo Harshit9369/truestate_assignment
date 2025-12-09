@@ -20,10 +20,7 @@ function App() {
     setSearch,
     filters,
     setFilters,
-    sortBy,
-    setSortBy,
-    sortOrder,
-    setSortOrder,
+    handleSortChange,
     page,
     setPage
   } = useSalesData();
@@ -37,6 +34,7 @@ function App() {
           filters={filters}
           filterOptions={filterOptions}
           onFilterChange={setFilters}
+          onSortChange={handleSortChange}
         />
 
         <div className="search-section">
@@ -58,6 +56,9 @@ function App() {
         <div className="pagination-section">
           <div className="pagination-info">
             Showing {data.length} of {pagination.totalItems || 0} results
+            {Object.values(filters).some(v => Array.isArray(v) && v.length > 0) && (
+              <span className="filter-badge"> (Filtered)</span>
+            )}
           </div>
           <Pagination pagination={pagination} page={page} onPageChange={setPage} />
         </div>

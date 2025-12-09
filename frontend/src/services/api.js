@@ -10,6 +10,7 @@ export const fetchSalesData = async (params) => {
   if (params.page) queryParams.append('page', params.page);
 
   const response = await fetch(`${API_BASE_URL}/sales?${queryParams}`);
+  console.log("response:", response);
   if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
   return response.json();
 };

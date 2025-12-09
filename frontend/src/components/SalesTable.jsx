@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 export const SalesTable = ({ data, loading }) => {
   const [copiedId, setCopiedId] = useState(null);
-
+	console.log("data in sales table", data);
   const copyToClipboard = (text, id) => {
     navigator.clipboard.writeText(text).then(() => {
       setCopiedId(id);
@@ -14,7 +14,7 @@ export const SalesTable = ({ data, loading }) => {
     return (
       <div className="table-container">
         <div className="loading-container">
-          <p>⏳ Loading data...</p>
+          <p> Loading data...</p>
         </div>
       </div>
     );
@@ -24,7 +24,7 @@ export const SalesTable = ({ data, loading }) => {
     return (
       <div className="table-container">
         <div className="no-data-container">
-          <p>📭 No results found</p>
+          <p>No results found</p>
           <p style={{ fontSize: '0.875rem', marginTop: '0.5rem' }}>
             Try adjusting your filters or search criteria
           </p>
